@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mengetahui Minat dan Potensi Karir Siswa | Tes RIASEC</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Fredoka (Playful Accent) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js for RIASEC Visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- html2canvas for PNG Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- jsPDF for PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- SheetJS (xlsx) for Excel Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            playful: ['"Fredoka"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#06070d',
+            metallicPurple: {
+              400: '#c084fc',
+              500: '#9333ea',
+              600: '#7e22ce',
+              900: '#2e1065',
+            },
+            skyGlow: {
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+            },
+          },
+          animation: {
+            'float-slow': 'float 6s ease-in-out infinite',
+            'float-delayed': 'float 7s ease-in-out 2s infinite',
+            'shimmer': 'shimmer 3s linear infinite',
+            'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-12px) rotate(1.5deg)' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '-200% center' },
+              '100%': { backgroundPosition: '200% center' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: 0.45, transform: 'scale(1)' },
+              '50%': { opacity: 0.75, transform: 'scale(1.08)' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Global Theme & Background Orbs */
+    body {
+      background-color: #06070d;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Transparent Circles (Metallic Purple & Light Blue) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(147, 51, 234, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 86% 16%, rgba(56, 189, 248, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(126, 34, 206, 0.20) 0%, transparent 48%),
+        linear-gradient(160deg, #05050a 0%, #0b0d1b 52%, #07060f 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(70px);
+      pointer-events: none;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(18, 20, 36, 0.56);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .glass-nav {
+      background: rgba(10, 12, 24, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      transition: all 0.2s ease;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2), 0 0 18px rgba(147, 51, 234, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Metallic Gradient Text */
+    .text-gradient-metallic {
+      background: linear-gradient(120deg, #e9d5ff 0%, #c084fc 30%, #7dd3fc 68%, #ffffff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 6s linear infinite;
+    }
+
+    /* Frosted App Icon Grid (Hero Showcase) */
+    .frosted-icon-tile {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.5),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+    .frosted-icon-tile::before {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(192, 132, 252, 0.35) 60deg,
+        rgba(56, 189, 248, 0.35) 120deg,
+        rgba(244, 114, 182, 0.25) 180deg,
+        transparent 240deg
+      );
+      animation: spinSlow 8s linear infinite;
+      opacity: 0.55;
+      z-index: 0;
+    }
+    .frosted-icon-tile > * {
+      position: relative;
+      z-index: 1;
+    }
+    .frosted-icon-tile:hover {
+      transform: translateY(-6px) scale(1.06);
+      box-shadow: 0 18px 36px rgba(147, 51, 234, 0.35), 0 0 20px rgba(56, 189, 248, 0.3);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070812;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #9333ea, #38bdf8);
+      border-radius: 999px;
+    }
+
+    /* View Transitions */
+    .spa-view {
+      display: none;
+      animation: fadeUp 0.35s ease forwards;
+    }
+    .spa-view.active {
+      display: block;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-purple-500/40 selection:text-white">
+
+  <!-- Ambient Transparent Orbs Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb w-80 h-80 bg-purple-600/35 -top-20 -left-16 animate-pulse-glow"></div>
+    <div class="orb w-96 h-96 bg-sky-400/25 top-1/3 -right-24 animate-float-slow"></div>
+    <div class="orb w-72 h-72 bg-fuchsia-500/20 bottom-10 left-1/4 animate-float-delayed"></div>
+    <div class="orb w-64 h-64 bg-cyan-400/15 -bottom-16 right-1/3 animate-pulse-glow"></div>
+  </div>
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Navigation Header -->
+  <header class="glass-nav sticky top-0 z-40 w-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <button onclick="navigateTo('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 via-indigo-500 to-sky-400 flex items-center justify-center shadow-lg shadow-purple-500/30 group-hover:scale-105 transition">
+          <i data-lucide="compass" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="hidden sm:block leading-tight">
+          <div class="font-playful font-bold text-base tracking-wide text-white">ArahKarir <span class="text-sky-400">RIASEC</span></div>
+          <div class="text-[11px] text-slate-400">Tes Minat & Potensi SMA/SMK</div>
+        </div>
+      </button>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-1 bg-white/5 p-1 rounded-2xl border border-white/10">
+        <button data-nav="beranda" onclick="navigateTo('beranda')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition">Beranda</button>
+        <button data-nav="bio" onclick="navigateTo('bio')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition">Mulai Tes</button>
+        <button data-nav="hasil" onclick="navigateTo('hasil')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition">Hasil Saya</button>
+        <button data-nav="tentang" onclick="navigateTo('tentang')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition">Tentang & Tim</button>
+        <button data-nav="admin" onclick="navigateTo('admin')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4 text-purple-300"></i> Admin
+        </button>
+      </nav>
+
+      <!-- Connection Status & Mobile Menu -->
+      <div class="flex items-center gap-2">
+        <div id="sync-status-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-emerald-500/10 border-emerald-400/30 text-emerald-300" title="Status Koneksi & Sinkronisasi">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="sync-status-text">Online</span>
+        </div>
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl glass-card text-slate-200" aria-label="Buka Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#0a0c18]/95 backdrop-blur-xl px-4 py-3 space-y-1">
+      <button onclick="navigateTo('beranda'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-white/10">Beranda</button>
+      <button onclick="navigateTo('bio'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-white/10">Formulir & Mulai Tes</button>
+      <button onclick="navigateTo('hasil'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-white/10">Hasil & Rekomendasi</button>
+      <button onclick="navigateTo('tentang'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-white/10">Tentang & Kontak Tim</button>
+      <button onclick="navigateTo('admin'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-white/10 text-purple-300">Panel Admin & Ekspor</button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- ==================== VIEW 1: BERANDA (LANDING) ==================== -->
+    <section id="view-beranda" class="spa-view active space-y-12">
+      <!-- Hero Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Content -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-200 text-xs font-semibold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-300"></i>
+            <span>Berbasis Teori Karir John Holland (RIASEC) • Usia 17–18 Tahun</span>
+          </div>
+
+          <h1 class="font-playful text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white">
+            Mengetahui Minat dan <span class="text-gradient-metallic">Potensi Karir Siswa</span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+            Media ini membantu mengenali minat, bakat, dan tipe kepribadianmu secara tepat untuk menemukan rekomendasi jurusan kuliah serta pilihan karier yang paling cocok bagi siswa SMA/SMK.
+          </p>
+
+          <!-- Frosted App Icon Showcase Grid (Floating neat rows over dark background, Profile Icon center) -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-semibold uppercase tracking-widest text-sky-300">Kisi-Kisi Fitur Unggulan</span>
+              <span class="text-[11px] text-slate-400">Hover atau ketuk ikon</span>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-3 gap-3 sm:gap-4 max-w-md mx-auto">
+              <!-- Row 1 -->
+              <div class="frosted-icon-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 text-center">
+                <i data-lucide="wrench" class="w-6 h-6 text-sky-300"></i>
+                <span class="text-[11px] font-semibold text-slate-100">Realistic</span>
+              </div>
+              <div class="frosted-icon-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 text-center">
+                <i data-lucide="flask-conical" class="w-6 h-6 text-purple-300"></i>
+                <span class="text-[11px] font-semibold text-slate-100">Investigative</span>
+              </div>
+              <div class="frosted-icon-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 text-center">
+                <i data-lucide="palette" class="w-6 h-6 text-pink-300"></i>
+                <span class="text-[11px] font-semibold text-slate-100">Artistic</span>
+              </div>
+              <!-- Row 2 (Center Profile Spotlight) -->
+              <div class="frosted-icon-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 text-center">
+                <i data-lucide="users" class="w-6 h-6 text-emerald-300"></i>
+                <span class="text-[11px] font-semibold text-slate-100">Social</span>
+              </div>
+              <button onclick="navigateTo('bio')" class="frosted-icon-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 text-center ring-2 ring-sky-400/70 shadow-lg shadow-purple-500/40 animate-float-slow cursor-pointer">
+                <i data-lucide="user-round-check" class="w-8 h-8 text-white"></i>
+                <span class="text-[11px] font-bold text-sky-200">Profil Kamu</span>
+              </button>
+              <div class="frosted-icon-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 text-center">
+                <i data-lucide="briefcase" class="w-6 h-6 text-amber-300"></i>
+                <span class="text-[11px] font-semibold text-slate-100">Enterprising</span>
+              </div>
+              <!-- Row 3 -->
+              <div class="frosted-icon-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 text-center">
+                <i data-lucide="clipboard-list" class="w-6 h-6 text-cyan-300"></i>
+                <span class="text-[11px] font-semibold text-slate-100">Conventional</span>
+              </div>
+              <div class="frosted-icon-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 text-center">
+                <i data-lucide="bar-chart-3" class="w-6 h-6 text-purple-300"></i>
+                <span class="text-[11px] font-semibold text-slate-100">Skoring</span>
+              </div>
+              <div class="frosted-icon-tile rounded-2xl p-3 sm:p-4 flex flex-col items-center gap-1.5 text-center">
+                <i data-lucide="cloud-off" class="w-6 h-6 text-sky-300"></i>
+                <span class="text-[11px] font-semibold text-slate-100">Offline Ready</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button onclick="navigateTo('bio')" class="px-8 py-4 rounded-2xl font-playful font-bold text-lg text-white bg-gradient-to-r from-purple-600 via-indigo-500 to-sky-500 hover:from-purple-500 hover:to-sky-400 shadow-xl shadow-purple-600/35 hover:scale-[1.03] active:scale-[0.98] transition flex items-center gap-2.5">
+              <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+              Mulai Tes Sekarang
+            </button>
+            <button onclick="navigateTo('tentang')" class="px-6 py-4 rounded-2xl font-semibold text-sm sm:text-base glass-card hover:bg-white/10 text-slate-200 transition flex items-center gap-2">
+              <i data-lucide="info" class="w-5 h-5 text-sky-300"></i>
+              Pelajari Teori RIASEC
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Portrait Opening Video Slot -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="glass-card rounded-[2rem] p-3 w-full max-w-[320px] shadow-2xl shadow-purple-900/40 relative">
+            <div class="flex items-center justify-between px-3 py-2 text-xs text-slate-300">
+              <span class="flex items-center gap-1.5 font-semibold"><span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Video Pembukaan</span>
+              <span class="text-slate-400">9:16 Portrait</span>
+            </div>
+            <!-- Video Container -->
+            <div class="relative aspect-[9/16] rounded-[1.5rem] overflow-hidden bg-gradient-to-b from-[#16132b] via-[#0c0d1f] to-[#081221] border border-white/10 flex flex-col items-center justify-center p-6 text-center">
+              <!-- Decorative animated rings -->
+              <div class="absolute w-52 h-52 rounded-full border border-purple-400/20 animate-ping" style="animation-duration: 4s;"></div>
+              <div class="absolute w-36 h-36 rounded-full border border-sky-400/30"></div>
+
+              <div class="w-20 h-20 rounded-2xl frosted-icon-tile flex items-center justify-center mb-4">
+                <i data-lucide="clapperboard" class="w-9 h-9 text-sky-300"></i>
+              </div>
+              <h3 class="font-playful text-xl font-bold text-white mb-2">Selamat Datang!</h3>
+              <p class="text-xs text-slate-300 leading-relaxed mb-5">
+                Temukan potensi terbaikmu dalam 5 menit. Klik tombol di bawah untuk memutar video intro atau langsung mulai tes.
+              </p>
+              <!-- Optional local video upload / preview placeholder -->
+              <label class="cursor-pointer px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-sky-200 transition flex items-center gap-2">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                Ganti Video Lokal (.mp4)
+                <input type="file" accept="video/mp4,video/webm" class="hidden" onchange="handleLocalVideoPreview(event)" />
+              </label>
+              <video id="intro-video-player" class="hidden absolute inset-0 w-full h-full object-cover" controls playsinline></video>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theory Summary Cards -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="font-playful text-2xl sm:text-3xl font-bold text-white">6 Tipe Kepribadian <span class="text-sky-400">John Holland</span></h2>
+            <p class="text-sm text-slate-400">Setiap siswa memiliki kombinasi unik dari keenam minat karir di bawah ini.</p>
+          </div>
+        </div>
+        <div id="riasec-overview-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: FORMULIR BIO / REGISTRASI ==================== -->
+    <section id="view-bio" class="spa-view max-w-2xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-purple-500 to-sky-400 flex items-center justify-center shadow-lg shadow-purple-500/30">
+            <i data-lucide="user-plus" class="w-7 h-7 text-white"></i>
+          </div>
+          <h2 class="font-playful text-2xl sm:text-3xl font-bold text-white">Biodata Peserta</h2>
+          <p class="text-sm text-slate-400">Lengkapi data diri singkatmu sebelum memulai tes minat & bakat (30 soal).</p>
+        </div>
+
+        <form id="bio-form" onsubmit="handleBioSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5" for="bio-nama">Nama Lengkap *</label>
+            <input id="bio-nama" type="text" required placeholder="Contoh: Nadia Putri Pratama" class="glass-input w-full px-4 py-3 rounded-xl text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5" for="bio-kelas">Kelas / Jurusan *</label>
+              <input id="bio-kelas" type="text" required placeholder="Contoh: XII IPA 2 / XII TKJ 1" class="glass-input w-full px-4 py-3 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5" for="bio-usia">Usia *</label>
+              <input id="bio-usia" type="number" min="14" max="22" value="17" required class="glass-input w-full px-4 py-3 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5" for="bio-sekolah">Asal Sekolah (SMA/SMK/MA) *</label>
+            <input id="bio-sekolah" type="text" required placeholder="Contoh: SMAN 1 Yogyakarta" class="glass-input w-full px-4 py-3 rounded-xl text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5" for="bio-gender">Jenis Kelamin *</label>
+              <select id="bio-gender" required class="glass-input w-full px-4 py-3 rounded-xl text-sm bg-[#0f1120]">
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5" for="bio-email">Email / No. WA (Opsional)</label>
+              <input id="bio-email" type="text" placeholder="contoh@email.com / 0812..." class="glass-input w-full px-4 py-3 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div class="pt-3 flex flex-col sm:flex-row gap-3">
+            <button type="button" onclick="navigateTo('beranda')" class="px-5 py-3.5 rounded-xl glass-card hover:bg-white/10 text-sm font-semibold text-slate-300 transition">
+              Kembali
+            </button>
+            <button type="submit" class="flex-1 py-3.5 rounded-xl font-playful font-bold text-white bg-gradient-to-r from-purple-600 to-sky-500 hover:from-purple-500 hover:to-sky-400 shadow-lg shadow-purple-500/30 transition flex items-center justify-center gap-2">
+              Lanjut ke Kuis Interaktif
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HALAMAN TES (KUIS INTERAKTIF) ==================== -->
+    <section id="view-kuis" class="spa-view max-w-3xl mx-auto space-y-6">
+      <!-- Progress Header -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <span class="font-semibold text-sky-300">Pertanyaan <span id="quiz-current-num">1</span> dari <span id="quiz-total-num">30</span></span>
+          <span id="quiz-category-badge" class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs font-semibold">Realistic (R)</span>
+        </div>
+        <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-purple-500 via-indigo-400 to-sky-400 rounded-full transition-all duration-300" style="width: 3%;"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span id="quiz-student-label">Peserta: -</span>
+          <span id="quiz-percent-label">3% Selesai</span>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-8">
+        <div class="space-y-2 text-center sm:text-left">
+          <span class="text-xs uppercase tracking-widest text-slate-400">Seberapa menggambarkan dirimu?</span>
+          <h3 id="quiz-question-text" class="font-playful text-xl sm:text-2xl font-bold text-white leading-snug">
+            Memuat pernyataan...
+          </h3>
+        </div>
+
+        <!-- Likert Scale 1-5 Options -->
+        <div id="quiz-options" class="grid grid-cols-1 gap-3">
+          <!-- Dynamically generated -->
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex items-center justify-between pt-2 border-t border-white/10">
+          <button id="btn-prev-q" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl glass-card hover:bg-white/10 text-sm font-semibold text-slate-200 transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i> Sebelumnya
+          </button>
+          <button id="btn-next-q" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-sky-500 hover:from-purple-500 hover:to-sky-400 text-sm font-bold text-white shadow-lg shadow-purple-500/25 transition flex items-center gap-2">
+            Selanjutnya <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: HALAMAN HASIL & REKOMENDASI ==================== -->
+    <section id="view-hasil" class="spa-view space-y-6">
+      <!-- Empty state when no result yet -->
+      <div id="hasil-empty" class="glass-card rounded-3xl p-10 text-center space-y-4 max-w-xl mx-auto hidden">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-500/20 flex items-center justify-center">
+          <i data-lucide="clipboard-x" class="w-8 h-8 text-purple-300"></i>
+        </div>
+        <h3 class="font-playful text-2xl font-bold text-white">Belum Ada Hasil Tes</h3>
+        <p class="text-sm text-slate-400">Kamu belum menyelesaikan tes minat dan potensi karir. Yuk mulai sekarang untuk melihat rekomendasimu!</p>
+        <button onclick="navigateTo('bio')" class="px-6 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-purple-600 to-sky-500">Mulai Tes</button>
+      </div>
+
+      <!-- Result Content -->
+      <div id="hasil-content" class="space-y-6">
+        <!-- Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-playful text-2xl sm:text-3xl font-bold text-white">Kartu Hasil & Rekomendasi</h2>
+            <p class="text-sm text-slate-400">Simpan kartu hasilmu dalam format PNG atau PDF sebagai referensi jurusan.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportResultPNG()" class="px-4 py-2.5 rounded-xl glass-card hover:bg-white/10 text-xs sm:text-sm font-semibold text-sky-300 flex items-center gap-2 transition">
+              <i data-lucide="image" class="w-4 h-4"></i> Unduh PNG
+            </button>
+            <button onclick="exportResultPDF()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-sky-500 hover:from-purple-500 hover:to-sky-400 text-xs sm:text-sm font-bold text-white flex items-center gap-2 shadow-lg transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i> Unduh PDF
+            </button>
+            <button onclick="navigateTo('bio')" class="px-4 py-2.5 rounded-xl glass-card hover:bg-white/10 text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-2 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Tes Ulang
+            </button>
+          </div>
+        </div>
+
+        <!-- Exportable Result Card -->
+        <div id="export-card-area" class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 border border-purple-400/25">
+          <!-- Card Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-widest text-sky-300 mb-1">Laporan Minat Karir • Teori John Holland</div>
+              <h3 id="res-student-name" class="font-playful text-2xl sm:text-3xl font-bold text-white">-</h3>
+              <p id="res-student-meta" class="text-sm text-slate-300">-</p>
+            </div>
+            <div class="flex items-center gap-3 bg-gradient-to-r from-purple-600/30 to-sky-500/25 border border-white/15 rounded-2xl px-5 py-3">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-300">Kode Holland</div>
+                <div id="res-holland-code" class="font-playful text-3xl font-bold text-gradient-metallic">RIA</div>
+              </div>
+              <div id="res-top-icon" class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
+                <i data-lucide="award" class="w-7 h-7 text-sky-300"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart + Score Breakdown -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-6 bg-[#0b0d1b]/60 rounded-2xl p-4 border border-white/10">
+              <canvas id="riasec-chart" class="max-h-72"></canvas>
+            </div>
+            <div class="lg:col-span-6 space-y-3" id="res-score-bars">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Dominant Personality & Recommendations -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+            <div class="bg-white/5 rounded-2xl p-5 border border-white/10 space-y-2">
+              <div class="flex items-center gap-2 text-sky-300 font-playful font-bold text-lg">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i> Rekomendasi Jurusan Kuliah
+              </div>
+              <p id="res-dominant-desc" class="text-xs text-slate-300 leading-relaxed mb-3">-</p>
+              <div id="res-majors-list" class="flex flex-wrap gap-2">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="bg-white/5 rounded-2xl p-5 border border-white/10 space-y-2">
+              <div class="flex items-center gap-2 text-purple-300 font-playful font-bold text-lg">
+                <i data-lucide="briefcase" class="w-5 h-5"></i> Rekomendasi Pilihan Karir
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed mb-3">Profesi yang selaras dengan kombinasi tipe minat dominanmu:</p>
+              <div id="res-careers-list" class="flex flex-wrap gap-2">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Stamp -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-white/10 text-[11px] text-slate-400">
+            <span>ArahKarir RIASEC • v1.0.0 (Offline-First SPA)</span>
+            <span id="res-timestamp">-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: TENTANG & KONTAK (3 PEMBUAT) ==================== -->
+    <section id="view-tentang" class="spa-view space-y-8">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold">
+          Tentang Aplikasi • Versi 1.0.0
+        </div>
+        <h2 class="font-playful text-2xl sm:text-3xl font-bold text-white">Mengetahui Minat dan Potensi Karir Siswa</h2>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          Aplikasi ini dikembangkan sebagai media bimbingan karir interaktif berbasis web (100% <em>client-side</em> dalam satu file tunggal) untuk membantu siswa SMA/SMK usia 17–18 tahun mengenali kecenderungan minat mereka menggunakan teori tipologi karir <strong>John Holland (RIASEC)</strong>. Dilengkapi penyimpanan offline <code>localStorage</code> serta sinkronisasi otomatis ke Google Sheets melalui Google Apps Script.
+        </p>
+      </div>
+
+      <!-- Tim Pembuat (3 Orang) -->
+      <div class="space-y-4">
+        <div class="text-center sm:text-left">
+          <h3 class="font-playful text-2xl font-bold text-white">Tim Pembuat <span class="text-purple-400">(3 Orang)</span></h3>
+          <p class="text-sm text-slate-400">Kenali pengembang di balik media tes minat dan potensi karir ini.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Creator 1 -->
+          <div class="glass-card rounded-3xl p-6 text-center space-y-4 hover:border-purple-400/50 transition">
+            <img src="https://placehold.co/300x300/2e1065/e9d5ff?text=Pembuat+1" onerror="this.src='https://placehold.co/300x300/1e1b4b/ffffff?text=Foto+1'" alt="Foto Pembuat 1" class="w-28 h-28 mx-auto rounded-full object-cover border-4 border-purple-500/40 shadow-lg" />
+            <div>
+              <h4 class="font-playful text-xl font-bold text-white">Anggota Tim 1</h4>
+              <p class="text-xs font-semibold text-sky-300">Project Lead & UI/UX Designer</p>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Bertanggung jawab pada perancangan sistem desain Glassmorphism, alur pengguna, dan integrasi konten teori John Holland.</p>
+            <div class="flex justify-center gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-white/5 text-[11px] text-slate-300">tim1@arahkarir.id</span>
+            </div>
+          </div>
+
+          <!-- Creator 2 -->
+          <div class="glass-card rounded-3xl p-6 text-center space-y-4 hover:border-sky-400/50 transition">
+            <img src="https://placehold.co/300x300/0c4a6e/bae6fd?text=Pembuat+2" onerror="this.src='https://placehold.co/300x300/0f172a/ffffff?text=Foto+2'" alt="Foto Pembuat 2" class="w-28 h-28 mx-auto rounded-full object-cover border-4 border-sky-400/40 shadow-lg" />
+            <div>
+              <h4 class="font-playful text-xl font-bold text-white">Anggota Tim 2</h4>
+              <p class="text-xs font-semibold text-purple-300">Frontend & Scoring Logic</p>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Mengembangkan arsitektur single-file SPA, bank soal interaktif, algoritma skoring RIASEC, dan visualisasi grafik hasil.</p>
+            <div class="flex justify-center gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-white/5 text-[11px] text-slate-300">tim2@arahkarir.id</span>
+            </div>
+          </div>
+
+          <!-- Creator 3 -->
+          <div class="glass-card rounded-3xl p-6 text-center space-y-4 hover:border-pink-400/50 transition">
+            <img src="https://placehold.co/300x300/3b0764/f5d0fe?text=Pembuat+3" onerror="this.src='https://placehold.co/300x300/1e1b4b/ffffff?text=Foto+3'" alt="Foto Pembuat 3" class="w-28 h-28 mx-auto rounded-full object-cover border-4 border-pink-400/40 shadow-lg" />
+            <div>
+              <h4 class="font-playful text-xl font-bold text-white">Anggota Tim 3</h4>
+              <p class="text-xs font-semibold text-pink-300">Backend Sync & QA Testing</p>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Menangani integrasi REST API Google Sheets (Apps Script), fitur ekspor Excel/PDF, serta pengujian kompatibilitas perangkat.</p>
+            <div class="flex justify-center gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-white/5 text-[11px] text-slate-300">tim3@arahkarir.id</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontak Card -->
+      <div class="glass-card rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-1 text-center sm:text-left">
+          <h4 class="font-playful text-lg font-bold text-white">Butuh Bantuan atau Masukan?</h4>
+          <p class="text-xs text-slate-400">Hubungi kami untuk konsultasi implementasi tes di sekolah Anda.</p>
+        </div>
+        <div class="flex flex-wrap gap-3 text-xs font-semibold">
+          <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sky-300 flex items-center gap-2">
+            <i data-lucide="mail" class="w-4 h-4"></i> kontak@arahkarir.id
+          </span>
+          <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-purple-300 flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4"></i> Yogyakarta, Indonesia
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: ADMIN DASHBOARD & EKSPOR ==================== -->
+    <section id="view-admin" class="spa-view space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-playful text-2xl sm:text-3xl font-bold text-white">Admin Dashboard & Rekap Data</h2>
+          <p class="text-sm text-slate-400">Kelola hasil tes siswa, sinkronisasi Google Sheets, dan ekspor laporan ke Excel (.xlsx).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="syncPendingQueue(true)" class="px-4 py-2.5 rounded-xl glass-card hover:bg-white/10 text-xs font-semibold text-sky-300 flex items-center gap-2 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sinkronkan Sekarang
+          </button>
+          <button onclick="exportAdminExcel()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-xs font-bold text-white flex items-center gap-2 shadow-lg transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Ekspor Excel (.xlsx)
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Total Peserta</div>
+          <div id="stat-total" class="font-playful text-3xl font-bold text-white mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Tipe Paling Dominan</div>
+          <div id="stat-top-type" class="font-playful text-2xl font-bold text-purple-300 mt-1">-</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Menunggu Sinkron</div>
+          <div id="stat-pending" class="font-playful text-3xl font-bold text-amber-300 mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Sudah Tersinkron</div>
+          <div id="stat-synced" class="font-playful text-3xl font-bold text-emerald-300 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Google Apps Script Config -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-playful font-bold text-base text-white flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-sky-400"></i> Konfigurasi Endpoint Google Apps Script (REST API)
+          </h3>
+          <button onclick="copyAppsScriptCode()" class="text-xs font-semibold text-purple-300 hover:text-purple-200 underline">Salin Kode Apps Script</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="glass-input flex-1 px-4 py-2.5 rounded-xl text-xs" />
+          <button onclick="saveGasUrl()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white transition">Simpan URL</button>
+        </div>
+      </div>
+
+      <!-- Filter & Data Table -->
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <input id="admin-search" oninput="renderAdminTable()" type="text" placeholder="Cari nama siswa atau sekolah..." class="glass-input px-4 py-2 rounded-xl text-xs sm:w-72" />
+          <select id="admin-filter-type" onchange="renderAdminTable()" class="glass-input px-4 py-2 rounded-xl text-xs bg-[#0f1120]">
+            <option value="">Semua Tipe Dominan</option>
+            <option value="R">Realistic (R)</option>
+            <option value="I">Investigative (I)</option>
+            <option value="A">Artistic (A)</option>
+            <option value="S">Social (S)</option>
+            <option value="E">Enterprising (E)</option>
+            <option value="C">Conventional (C)</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 text-slate-400">
+                <th class="py-3 px-3">Nama Siswa</th>
+                <th class="py-3 px-3">Kelas / Sekolah</th>
+                <th class="py-3 px-3">Kode RIASEC</th>
+                <th class="py-3 px-3">Skor (R-I-A-S-E-C)</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body" class="divide-y divide-white/5 text-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-6 mt-8 text-center text-xs text-slate-500">
+    <p>&copy; 2026 ArahKarir RIASEC • Mengetahui Minat dan Potensi Karir Siswa SMA/SMK. Arsitektur Single-File Offline-First.</p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // ---------- 1. DATA & KONFIGURASI TEORI JOHN HOLLAND (RIASEC) ----------
+    const RIASEC_META = {
+      R: {
+        key: 'R', name: 'Realistic', label: 'Realistic (Praktis)',
+        color: '#38bdf8', icon: 'wrench',
+        desc: 'Menyukai aktivitas praktis, fisik, bekerja dengan alat, mesin, teknologi, atau alam terbuka.',
+        majors: ['Teknik Mesin', 'Teknik Elektro', 'Teknik Sipil', 'Arsitektur', 'Pertanian & Kehutanan', 'Otomotif'],
+        careers: ['Insinyur', 'Teknisi Jaringan', 'Arsitek Lanskap', 'Pilot', 'Chef', 'Pengembang Hardware'],
+      },
+      I: {
+        key: 'I', name: 'Investigative', label: 'Investigative (Analitis)',
+        color: '#c084fc', icon: 'flask-conical',
+        desc: 'Suka mengamati, meneliti, menganalisis data, memecahkan masalah kompleks, dan berpikir logis.',
+        majors: ['Informatika / Ilmu Komputer', 'Kedokteran', 'Farmasi', 'Matematika & Statistika', 'Fisika', 'Bioteknologi'],
+        careers: ['Data Scientist', 'Software Engineer', 'Peneliti', 'Dokter', 'Analis Sistem', 'Apoteker'],
+      },
+      A: {
+        key: 'A', name: 'Artistic', label: 'Artistic (Kreatif)',
+        color: '#f472b6', icon: 'palette',
+        desc: 'Kreatif, ekspresif, orisinal, dan menyukai kebebasan berkarya di bidang seni, desain, atau media.',
+        majors: ['Desain Komunikasi Visual (DKV)', 'Seni Rupa', 'Perfilman & Animasi', 'Sastra & Bahasa', 'Desain Interior', 'Musik'],
+        careers: ['UI/UX Designer', 'Illustrator', 'Content Creator', 'Sutradara', 'Copywriter', 'Animator'],
+      },
+      S: {
+        key: 'S', name: 'Social', label: 'Social (Sosial)',
+        color: '#34d399', icon: 'users',
+        desc: 'Senang membantu, mengajar, membimbing, bekerja sama dengan orang lain, dan peduli kesejahteraan sosial.',
+        majors: ['Psikologi', 'Pendidikan / Keguruan', 'Keperawatan', 'Ilmu Komunikasi', 'Sosiologi', 'Bimbingan Konseling'],
+        careers: ['Psikolog', 'Guru / Dosen', 'Konselor', 'Perawat', 'HR Specialist', 'Public Relations'],
+      },
+      E: {
+        key: 'E', name: 'Enterprising', label: 'Enterprising (Memimpin)',
+        color: '#fbbf24', icon: 'briefcase',
+        desc: 'Percaya diri, persuasif, ambisius, suka memimpin, bernegosiasi, dan tertarik pada dunia bisnis.',
+        majors: ['Manajemen Bisnis', 'Ilmu Hukum', 'Marketing / Pemasaran', 'Kewirausahaan', 'Hubungan Internasional'],
+        careers: ['Entrepreneur', 'Manajer Proyek', 'Pengacara', 'Digital Marketer', 'Business Analyst', 'Diplomat'],
+      },
+      C: {
+        key: 'C', name: 'Conventional', label: 'Conventional (Teratur)',
+        color: '#22d3ee', icon: 'clipboard-list',
+        desc: 'Teliti, terstruktur, menyukai keteraturan, prosedur yang jelas, dan pekerjaan administratif atau keuangan.',
+        majors: ['Akuntansi', 'Administrasi Bisnis', 'Sistem Informasi', 'Perpajakan', 'Perbankan & Keuangan'],
+        careers: ['Akuntan', 'Auditor', 'Financial Analyst', 'Administrator Database', 'Sekretaris Eksekutif'],
+      },
+    };
+
+    // Bank Soal: 30 Pernyataan (5 per kategori RIASEC), Skala Likert 1–5
+    const QUESTION_BANK = [
+      // Realistic (R)
+      { id: 1, cat: 'R', text: 'Saya senang merakit, memperbaiki, atau mengutak-atik peralatan elektronik dan mesin.' },
+      { id: 2, cat: 'R', text: 'Saya lebih suka belajar melalui praktik langsung di lapangan/bengkel dibandingkan teori di buku.' },
+      { id: 3, cat: 'R', text: 'Saya tertarik bekerja dengan alat-alat teknis, komputer keras, atau proyek konstruksi.' },
+      { id: 4, cat: 'R', text: 'Saya menikmati aktivitas di luar ruangan seperti berkebun, olahraga, atau menjelajah alam.' },
+      { id: 5, cat: 'R', text: 'Saya suka melihat hasil kerja nyata yang bisa disentuh atau digunakan langsung.' },
+      // Investigative (I)
+      { id: 6, cat: 'I', text: 'Saya senang memecahkan teka-teki logika, soal matematika, atau tantangan analisis.' },
+      { id: 7, cat: 'I', text: 'Saya tertarik melakukan eksperimen sains atau riset mendalam tentang suatu topik.' },
+      { id: 8, cat: 'I', text: 'Saya suka mencari tahu cara kerja sesuatu dan alasan di balik suatu fenomena.' },
+      { id: 9, cat: 'I', text: 'Saya nyaman bekerja dengan data, grafik, atau pemrograman komputer.' },
+      { id: 10, cat: 'I', text: 'Saya sering membaca artikel atau menonton video edukasi tentang teknologi dan ilmu pengetahuan.' },
+      // Artistic (A)
+      { id: 11, cat: 'A', text: 'Saya menikmati kegiatan menggambar, mendesain grafis, fotografi, atau mengedit video.' },
+      { id: 12, cat: 'A', text: 'Saya suka mengekspresikan ide melalui tulisan kreatif, cerita, musik, atau seni peran.' },
+      { id: 13, cat: 'A', text: 'Saya lebih nyaman di lingkungan kerja yang fleksibel dan bebas berimajinasi.' },
+      { id: 14, cat: 'A', text: 'Saya memiliki kepekaan terhadap keindahan warna, tata letak, dan estetika.' },
+      { id: 15, cat: 'A', text: 'Saya senang menciptakan sesuatu yang unik dan berbeda dari biasanya.' },
+      // Social (S)
+      { id: 16, cat: 'S', text: 'Saya senang mendengarkan curhat teman dan membantu mereka mencari solusi.' },
+      { id: 17, cat: 'S', text: 'Saya menikmati kegiatan mengajar, menjelaskan materi, atau membimbing adik kelas.' },
+      { id: 18, cat: 'S', text: 'Saya merasa bersemangat saat bekerja dalam tim dan berinteraksi dengan banyak orang.' },
+      { id: 19, cat: 'S', text: 'Saya tertarik mengikuti kegiatan relawan, organisasi sosial, atau pelayanan masyarakat.' },
+      { id: 20, cat: 'S', text: 'Saya peduli terhadap perasaan, kesehatan, dan perkembangan orang lain di sekitar saya.' },
+      // Enterprising (E)
+      { id: 21, cat: 'E', text: 'Saya percaya diri saat berbicara di depan umum atau melakukan presentasi.' },
+      { id: 22, cat: 'E', text: 'Saya senang memimpin kelompok, mengatur strategi, dan mengambil keputusan.' },
+      { id: 23, cat: 'E', text: 'Saya tertarik dengan dunia bisnis, berjualan, atau membangun usaha sendiri.' },
+      { id: 24, cat: 'E', text: 'Saya pandai meyakinkan orang lain agar tertarik pada ide atau proyek yang saya usulkan.' },
+      { id: 25, cat: 'E', text: 'Saya suka tantangan target dan kompetisi untuk mencapai pencapaian yang tinggi.' },
+      // Conventional (C)
+      { id: 26, cat: 'C', text: 'Saya senang mengatur file, catatan, dan jadwal harian dengan rapi dan terstruktur.' },
+      { id: 27, cat: 'C', text: 'Saya teliti dalam memeriksa angka, laporan keuangan, atau detail pekerjaan.' },
+      { id: 28, cat: 'C', text: 'Saya nyaman bekerja mengikuti aturan, panduan, dan prosedur yang jelas.' },
+      { id: 29, cat: 'C', text: 'Saya suka mengelola tabel data, spreadsheet, atau pekerjaan administrasi.' },
+      { id: 30, cat: 'C', text: 'Saya merasa puas jika semua tugas selesai tepat waktu sesuai rencana.' },
+    ];
+
+    const LIKERT_OPTIONS = [
+      { value: 1, label: '1 • Sangat Tidak Sesuai', desc: 'Hampir tidak pernah menggambarkan saya' },
+      { value: 2, label: '2 • Tidak Sesuai', desc: 'Jarang menggambarkan saya' },
+      { value: 3, label: '3 • Netral / Cukup', desc: 'Kadang-kadang menggambarkan saya' },
+      { value: 4, label: '4 • Sesuai', desc: 'Cukup sering menggambarkan saya' },
+      { value: 5, label: '5 • Sangat Sesuai', desc: 'Sangat menggambarkan diri saya' },
+    ];
+
+    // LocalStorage Keys
+    const LS_KEYS = {
+      RECORDS: 'arahkarir_records_v1',
+      LATEST: 'arahkarir_latest_v1',
+      GAS_URL: 'arahkarir_gas_url_v1',
+    };
+
+    // App State
+    let currentStudent = null;
+    let currentQuestionIndex = 0;
+    let quizAnswers = {};
+    let riasecChartInstance = null;
+
+    // ---------- 2. INITIALIZATION ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderRiasecOverview();
+      loadGasUrl();
+      updateOnlineStatus();
+      setActiveNav('beranda');
+      renderLatestResult();
+      renderAdminTable();
+
+      window.addEventListener('online', () => {
+        updateOnlineStatus();
+        syncPendingQueue(false);
+      });
+      window.addEventListener('offline', updateOnlineStatus);
+    });
+
+    // ---------- 3. NAVIGATION & UI HELPERS ----------
+    function navigateTo(viewId) {
+      document.querySelectorAll('.spa-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.add('active');
+      setActiveNav(viewId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (viewId === 'hasil') renderLatestResult();
+      if (viewId === 'admin') renderAdminTable();
+      lucide.createIcons();
+    }
+
+    function setActiveNav(viewId) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.nav === viewId;
+        btn.classList.toggle('bg-gradient-to-r', isActive);
+        btn.classList.toggle('from-purple-600/80', isActive);
+        btn.classList.toggle('to-sky-500/80', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('shadow-md', isActive);
+        btn.classList.toggle('text-slate-300', !isActive);
+      });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'border-emerald-400/40 bg-emerald-950/90 text-emerald-200',
+        error: 'border-rose-400/40 bg-rose-950/90 text-rose-200',
+        info: 'border-sky-400/40 bg-slate-900/90 text-sky-200',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto glass-card border rounded-2xl px-4 py-3 text-xs font-semibold shadow-xl transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function updateOnlineStatus() {
+      const badge = document.getElementById('sync-status-badge');
+      const text = document.getElementById('sync-status-text');
+      const isOnline = navigator.onLine;
+      if (isOnline) {
+        badge.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-emerald-500/10 border-emerald-400/30 text-emerald-300';
+        text.textContent = 'Online';
+      } else {
+        badge.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-amber-500/10 border-amber-400/30 text-amber-300';
+        text.textContent = 'Offline Mode';
+      }
+    }
+
+    function handleLocalVideoPreview(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const video = document.getElementById('intro-video-player');
+      video.src = URL.createObjectURL(file);
+      video.classList.remove('hidden');
+      video.play().catch(() => {});
+      showToast('Video intro lokal berhasil dimuat!', 'success');
+    }
+
+    function renderRiasecOverview() {
+      const grid = document.getElementById('riasec-overview-grid');
+      grid.innerHTML = Object.values(RIASEC_META).map(m => `
+        <div class="glass-card rounded-2xl p-5 space-y-2.5 hover:border-white/25 transition">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10" style="background:${m.color}22; color:${m.color};">
+                <i data-lucide="${m.icon}" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="font-playful font-bold text-white text-base">${m.name}</div>
+                <div class="text-[11px] font-semibold" style="color:${m.color}">Kode: ${m.key}</div>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${m.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    // ---------- 4. BIODATA & QUIZ FLOW ----------
+    function handleBioSubmit(e) {
+      e.preventDefault();
+      currentStudent = {
+        nama: document.getElementById('bio-nama').value.trim(),
+        kelas: document.getElementById('bio-kelas').value.trim(),
+        usia: document.getElementById('bio-usia').value,
+        sekolah: document.getElementById('bio-sekolah').value.trim(),
+        gender: document.getElementById('bio-gender').value,
+        email: document.getElementById('bio-email').value.trim(),
+      };
+      if (!currentStudent.nama || !currentStudent.sekolah) {
+        showToast('Harap lengkapi nama dan asal sekolah.', 'error');
+        return;
+      }
+      quizAnswers = {};
+      currentQuestionIndex = 0;
+      document.getElementById('quiz-student-label').textContent = `Peserta: ${currentStudent.nama} (${currentStudent.kelas})`;
+      navigateTo('kuis');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTION_BANK[currentQuestionIndex];
+      const total = QUESTION_BANK.length;
+      const pct = Math.round(((currentQuestionIndex + 1) / total) * 100);
+      const meta = RIASEC_META[q.cat];
+
+      document.getElementById('quiz-current-num').textContent = currentQuestionIndex + 1;
+      document.getElementById('quiz-total-num').textContent = total;
+      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+      document.getElementById('quiz-percent-label').textContent = `${pct}% Selesai`;
+      document.getElementById('quiz-category-badge').textContent = meta.label;
+      document.getElementById('quiz-question-text').textContent = q.text;
+
+      const selectedVal = quizAnswers[q.id];
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = LIKERT_OPTIONS.map(opt => {
+        const active = selectedVal === opt.value;
+        return `
+          <button onclick="selectAnswer(${q.id}, ${opt.value})" class="w-full text-left p-4 rounded-2xl border transition flex items-center justify-between gap-3 ${
+            active
+              ? 'bg-gradient-to-r from-purple-600/40 to-sky-500/30 border-sky-400 text-white shadow-lg shadow-purple-500/20'
+              : 'bg-white/5 border-white/10 hover:bg-white/10 text-slate-200'
+          }">
+            <div>
+              <div class="font-semibold text-sm">${opt.label}</div>
+              <div class="text-[11px] text-slate-400">${opt.desc}</div>
+            </div>
+            <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
+              active ? 'border-sky-300 bg-sky-400 text-slate-950' : 'border-white/25'
+            }">
+              ${active ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btn-prev-q').disabled = currentQuestionIndex === 0;
+      const nextBtn = document.getElementById('btn-next-q');
+      nextBtn.innerHTML = currentQuestionIndex === total - 1
+        ? 'Selesai & Lihat Hasil <i data-lucide="sparkles" class="w-4 h-4"></i>'
+        : 'Selanjutnya <i data-lucide="chevron-right" class="w-4 h-4"></i>';
+      lucide.createIcons();
+    }
+
+    function selectAnswer(qId, value) {
+      quizAnswers[qId] = value;
+      renderQuestion();
+      // Auto advance slightly for smooth UX if not last question
+      if (currentQuestionIndex < QUESTION_BANK.length - 1) {
+        setTimeout(() => {
+          currentQuestionIndex++;
+          renderQuestion();
+        }, 220);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      const q = QUESTION_BANK[currentQuestionIndex];
+      if (!quizAnswers[q.id]) {
+        showToast('Pilih salah satu jawaban terlebih dahulu ya!', 'error');
+        return;
+      }
+      if (currentQuestionIndex < QUESTION_BANK.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        finalizeQuiz();
+      }
+    }
+
+    // ---------- 5. SCORING ALGORITHM & STORAGE ----------
+    function finalizeQuiz() {
+      const scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+      const maxPerCat = 25; // 5 soal x skor maks 5
+
+      QUESTION_BANK.forEach(q => {
+        scores[q.cat] += Number(quizAnswers[q.id] || 0);
+      });
+
+      const percentages = {};
+      Object.keys(scores).forEach(k => {
+        percentages[k] = Math.round((scores[k] / maxPerCat) * 100);
+      });
+
+      const sortedKeys = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+      const hollandCode = sortedKeys.slice(0, 3).join('');
+      const record = {
+        id: 'RES-' + Date.now(),
+        timestamp: new Date().toLocaleString('id-ID'),
+        isoDate: new Date().toISOString(),
+        student: currentStudent,
+        scores,
+        percentages,
+        sortedKeys,
+        hollandCode,
+        topType: sortedKeys[0],
+        synced: false,
+      };
+
+      const records = getRecords();
+      records.unshift(record);
+      localStorage.setItem(LS_KEYS.RECORDS, JSON.stringify(records));
+      localStorage.setItem(LS_KEYS.LATEST, JSON.stringify(record));
+
+      showToast('Tes selesai! Hasil berhasil disimpan.', 'success');
+      syncPendingQueue(false);
+      navigateTo('hasil');
+    }
+
+    function getRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(LS_KEYS.RECORDS) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    // ---------- 6. RENDER RESULT & CHART ----------
+    function renderLatestResult() {
+      const raw = localStorage.getItem(LS_KEYS.LATEST);
+      const emptyEl = document.getElementById('hasil-empty');
+      const contentEl = document.getElementById('hasil-content');
+
+      if (!raw) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      const record = JSON.parse(raw);
+      document.getElementById('res-student-name').textContent = record.student.nama;
+      document.getElementById('res-student-meta').textContent = `${record.student.kelas} • ${record.student.sekolah} • ${record.student.usia} Tahun`;
+      document.getElementById('res-holland-code').textContent = record.hollandCode;
+      document.getElementById('res-timestamp').textContent = `Tanggal Tes: ${record.timestamp}`;
+
+      // Top Icon
+      const topMeta = RIASEC_META[record.topType];
+      document.getElementById('res-top-icon').innerHTML = `<i data-lucide="${topMeta.icon}" class="w-7 h-7" style="color:${topMeta.color}"></i>`;
+      document.getElementById('res-dominant-desc').textContent = `Tipe dominanmu adalah ${topMeta.label}: ${topMeta.desc}`;
+
+      // Score Bars
+      const barsEl = document.getElementById('res-score-bars');
+      barsEl.innerHTML = record.sortedKeys.map(k => {
+        const m = RIASEC_META[k];
+        const pct = record.percentages[k];
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-200">${m.label}</span>
+              <span style="color:${m.color}">${record.scores[k]}/25 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-700" style="width:${pct}%; background:${m.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Majors & Careers (Combine top 2)
+      const top2 = record.sortedKeys.slice(0, 2);
+      const majors = [...new Set(top2.flatMap(k => RIASEC_META[k].majors))].slice(0, 8);
+      const careers = [...new Set(top2.flatMap(k => RIASEC_META[k].careers))].slice(0, 8);
+
+      document.getElementById('res-majors-list').innerHTML = majors.map(x => `<span class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/25 text-xs text-sky-200 font-medium">${x}</span>`).join('');
+      document.getElementById('res-careers-list').innerHTML = careers.map(x => `<span class="px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-400/25 text-xs text-purple-200 font-medium">${x}</span>`).join('');
+
+      // Radar Chart
+      const ctx = document.getElementById('riasec-chart').getContext('2d');
+      if (riasecChartInstance) riasecChartInstance.destroy();
+      riasecChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Realistic', 'Investigative', 'Artistic', 'Social', 'Enterprising', 'Conventional'],
+          datasets: [{
+            label: 'Persentase Minat (%)',
+            data: ['R', 'I', 'A', 'S', 'E', 'C'].map(k => record.percentages[k]),
+            backgroundColor: 'rgba(147, 51, 234, 0.28)',
+            borderColor: '#38bdf8',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#e9d5ff',
+            pointBorderColor: '#9333ea',
+            pointRadius: 4,
+          }],
+        },
+        options: {
+          responsive: true,
+          scales: {
+            r: {
+              min: 0, max: 100,
+              ticks: { display: false, stepSize: 25 },
+              grid: { color: 'rgba(255,255,255,0.12)' },
+              angleLines: { color: 'rgba(255,255,255,0.12)' },
+              pointLabels: { color: '#e2e8f0', font: { size: 11, weight: '600' } },
+            },
+          },
+          plugins: { legend: { display: false } },
+        },
+      });
+      lucide.createIcons();
+    }
+
+    // ---------- 7. EXPORT PNG & PDF ----------
+    async function exportResultPNG() {
+      const card = document.getElementById('export-card-area');
+      showToast('Menyiapkan gambar kartu hasil...', 'info');
+      try {
+        const canvas = await html2canvas(card, { backgroundColor: '#0b0d1b', scale: 2 });
+        const link = document.createElement('a');
+        link.download = `Hasil-RIASEC-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Kartu hasil berhasil diunduh (.png)!', 'success');
+      } catch (err) {
+        showToast('Gagal mengekspor gambar.', 'error');
+      }
+    }
+
+    async function exportResultPDF() {
+      const card = document.getElementById('export-card-area');
+      showToast('Menyiapkan dokumen PDF...', 'info');
+      try {
+        const canvas = await html2canvas(card, { backgroundColor: '#0b0d1b', scale: 2 });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth() - 16;
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 8, 10, pdfWidth, pdfHeight);
+        pdf.save(`Hasil-RIASEC-${Date.now()}.pdf`);
+        showToast('Laporan PDF berhasil diunduh!', 'success');
+      } catch (err) {
+        showToast('Gagal mengekspor PDF.', 'error');
+      }
+    }
+
+    // ---------- 8. ADMIN DASHBOARD, SYNC & EXCEL EXPORT ----------
+    function loadGasUrl() {
+      const url = localStorage.getItem(LS_KEYS.GAS_URL) || '';
+      document.getElementById('gas-url-input').value = url;
+    }
+
+    function saveGasUrl() {
+      const url = document.getElementById('gas-url-input').value.trim();
+      localStorage.setItem(LS_KEYS.GAS_URL, url);
+      showToast('URL Google Apps Script berhasil disimpan!', 'success');
+    }
+
+    async function syncPendingQueue(manual = false) {
+      const gasUrl = localStorage.getItem(LS_KEYS.GAS_URL);
+      if (!gasUrl || !navigator.onLine) {
+        if (manual) showToast(navigator.onLine ? 'URL Apps Script belum diisi.' : 'Sedang offline. Data aman di localStorage.', 'info');
+        return;
+      }
+      const records = getRecords();
+      const pending = records.filter(r => !r.synced);
+      if (pending.length === 0) {
+        if (manual) showToast('Semua data sudah tersinkronisasi.', 'success');
+        return;
+      }
+      let syncedCount = 0;
+      for (const rec of pending) {
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(rec),
+          });
+          rec.synced = true;
+          syncedCount++;
+        } catch (err) {
+          console.warn('Sync failed for', rec.id);
+        }
+      }
+      localStorage.setItem(LS_KEYS.RECORDS, JSON.stringify(records));
+      renderAdminTable();
+      if (syncedCount > 0) showToast(`${syncedCount} data berhasil disinkronkan ke Google Sheets!`, 'success');
+    }
+
+    function renderAdminTable() {
+      const records = getRecords();
+      const search = (document.getElementById('admin-search')?.value || '').toLowerCase();
+      const filterType = document.getElementById('admin-filter-type')?.value || '';
+
+      // Stats
+      document.getElementById('stat-total').textContent = records.length;
+      document.getElementById('stat-pending').textContent = records.filter(r => !r.synced).length;
+      document.getElementById('stat-synced').textContent = records.filter(r => r.synced).length;
+
+      if (records.length > 0) {
+        const freq = {};
+        records.forEach(r => { freq[r.topType] = (freq[r.topType] || 0) + 1; });
+        const topKey = Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0];
+        document.getElementById('stat-top-type').textContent = RIASEC_META[topKey]?.name || topKey;
+      } else {
+        document.getElementById('stat-top-type').textContent = '-';
+      }
+
+      const filtered = records.filter(r => {
+        const matchSearch = r.student.nama.toLowerCase().includes(search) || r.student.sekolah.toLowerCase().includes(search);
+        const matchType = !filterType || r.topType === filterType;
+        return matchSearch && matchType;
+      });
+
+      const tbody = document.getElementById('admin-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data yang sesuai.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-white/5 transition">
+          <td class="py-3 px-3 font-semibold text-white">${r.student.nama}</td>
+          <td class="py-3 px-3 text-slate-300">${r.student.kelas}<div class="text-[11px] text-slate-400">${r.student.sekolah}</div></td>
+          <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-200 font-bold">${r.hollandCode}</span></td>
+          <td class="py-3 px-3 text-slate-300 font-mono text-[11px]">${['R','I','A','S','E','C'].map(k => r.scores[k]).join('-')}</td>
+          <td class="py-3 px-3">
+            ${r.synced
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">Tersinkron</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-semibold">Lokal</span>'}
+          </td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">
+            <button onclick="viewRecord('${r.id}')" class="text-sky-300 hover:underline mr-3">Lihat</button>
+            <button onclick="deleteRecord('${r.id}')" class="text-rose-400 hover:underline">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function viewRecord(id) {
+      const rec = getRecords().find(r => r.id === id);
+      if (!rec) return;
+      localStorage.setItem(LS_KEYS.LATEST, JSON.stringify(rec));
+      navigateTo('hasil');
+    }
+
+    function deleteRecord(id) {
+      const records = getRecords().filter(r => r.id !== id);
+      localStorage.setItem(LS_KEYS.RECORDS, JSON.stringify(records));
+      renderAdminTable();
+      showToast('Data siswa berhasil dihapus.', 'info');
+    }
+
+    function exportAdminExcel() {
+      const records = getRecords();
+      if (records.length === 0) {
+        showToast('Tidak ada data untuk diekspor.', 'error');
+        return;
+      }
+      const rows = records.map(r => ({
+        'ID': r.id,
+        'Waktu Tes': r.timestamp,
+        'Nama Lengkap': r.student.nama,
+        'Kelas': r.student.kelas,
+        'Usia': r.student.usia,
+        'Asal Sekolah': r.student.sekolah,
+        'Jenis Kelamin': r.student.gender,
+        'Kode Holland': r.hollandCode,
+        'Skor R': r.scores.R,
+        'Skor I': r.scores.I,
+        'Skor A': r.scores.A,
+        'Skor S': r.scores.S,
+        'Skor E': r.scores.E,
+        'Skor C': r.scores.C,
+        'Status Sinkron': r.synced ? 'Tersinkron' : 'Lokal',
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Rekap RIASEC');
+      XLSX.writeFile(wb, `Rekap-Minat-Karir-${Date.now()}.xlsx`);
+      showToast('Laporan Excel (.xlsx) berhasil diunduh!', 'success');
+    }
+
+    function copyAppsScriptCode() {
+      const code = `function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.id, data.timestamp, data.student.nama, data.student.kelas,
+    data.student.sekolah, data.student.usia, data.hollandCode,
+    data.scores.R, data.scores.I, data.scores.A,
+    data.scores.S, data.scores.E, data.scores.C
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doGet() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var rows = sheet.getDataRange().getValues();
+  return ContentService.createTextOutput(JSON.stringify(rows))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Kode Google Apps Script disalin ke clipboard!', 'success');
+    }
+  </script>
+</body>
+</html>
